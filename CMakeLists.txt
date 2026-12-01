@@ -1,0 +1,31 @@
+cmake_minimum_required(VERSION 3.16)
+project(snake-ai CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(WEB_SHELL_FILE "" CACHE FILEPATH "Optional Emscripten shell file")
+
+if(EMSCRIPTEN)
+    set(CMAKE_EXECUTABLE_SUFFIX .html)
+endif()
+
+file(GLOB SNAKE_AI_SOURCES CONFIGURE_DEPENDS src/*.cpp)
+add_executable(snake-ai ${SNAKE_AI_SOURCES})
+target_include_directories(snake-ai PRIVATE src lib/sdlpp/include)
+
+if(EMSCRIPTEN)
+    target_compile_options(snake-ai PRIVATE -sUSE_SDL=2)
+    target_link_options(snake-ai PRIVATE -sUSE_SDL=2 -sALLOW_MEMORY_GROWTH=1)
+    if(WEB_SHELL_FILE)
+        target_link_options(snake-ai PRIVATE --shell-file ${WEB_SHELL_FILE})
+    endif()
+else()
+    find_package(SDL2 REQUIRED)
+    if(TARGET SDL2::SDL2)
+        target_link_libraries(snake-ai PRIVATE SDL2::SDL2)
+    else()
+        target_include_directories(snake-ai PRIVATE ${SDL2_INCLUDE_DIRS})
+        target_link_libraries(snake-ai PRIVATE ${SDL2_LIBRARIES})
+    endif()
+endif()

@@ -2,6 +2,7 @@
 
 #include "point.h"
 #include <array>
+#include <cstddef>
 
 namespace snake {
 
